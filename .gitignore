@@ -1,0 +1,17 @@
+# Node dependencies and build output
+node_modules/
+dist/
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Logs and test output
+*.log
+coverage/
+
+# Editor and operating system files
+.vscode/
+.DS_Store
+Thumbs.db
