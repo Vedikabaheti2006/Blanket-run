@@ -123,6 +123,7 @@ A collector is an organization whose `capabilities` include DONATION_DISTRIBUTIO
 | unit | String | Same as the donation or inventory item |
 | matchScore? | Number | |
 | matchedAt, respondedAt? | String | |
+| respondedBy? | String | Users.id of the person who rejected or withdrew the suggestion |
 | confirmedBy? | String | Users.id of receiving NGO member; required for drop-off |
 | confirmedAt? | String | Required for drop-off |
 | status | String | SUGGESTED, ACCEPTED, REJECTED, CANCELLED, COMPLETED |
@@ -150,6 +151,7 @@ Read category and subcategory from the linked donation for COLLECTION or request
 | pickupAddress?, deliveryAddress? | Address | |
 | pickupProofUrl?, deliveryProofUrl? | String | Private pickup and delivery proof |
 | scheduledAt?, claimedAt?, pickedUpAt?, completedAt?, cancelledAt? | String | |
+| cancelledBy?, returnedBy? | String | Users.id of the person cancelling or confirming a return |
 | confirmedBy? | String | Users.id of authorized destination member; required when DELIVERED |
 | confirmedAt? | String | Required when DELIVERED |
 | status | String | OPEN, CLAIMED, PICKED_UP, DELIVERED, CANCELLED |

@@ -1,0 +1,591 @@
+{
+  "Users": [
+    {
+      "id": "de000000-0000-4000-8000-000000000001",
+      "createdAt": "2026-12-18T12:54:19.293Z",
+      "updatedAt": "2026-12-18T12:54:19.293Z",
+      "version": 1,
+      "roles": [
+        "ADMIN"
+      ],
+      "fullName": "Demo ADMIN 1",
+      "email": "demo1@example.invalid",
+      "accountType": "INDIVIDUAL",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "de000000-0000-4000-8000-000000000002",
+      "createdAt": "2026-12-18T12:54:19.293Z",
+      "updatedAt": "2026-12-18T12:54:19.293Z",
+      "version": 1,
+      "roles": [
+        "DONOR"
+      ],
+      "fullName": "Demo DONOR 2",
+      "email": "demo2@example.invalid",
+      "accountType": "INDIVIDUAL",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "de000000-0000-4000-8000-000000000003",
+      "createdAt": "2026-12-18T12:54:19.293Z",
+      "updatedAt": "2026-12-18T12:54:19.293Z",
+      "version": 1,
+      "roles": [
+        "VOLUNTEER"
+      ],
+      "fullName": "Demo VOLUNTEER 3",
+      "email": "demo3@example.invalid",
+      "accountType": "INDIVIDUAL",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "de000000-0000-4000-8000-000000000004",
+      "createdAt": "2026-12-18T12:54:19.293Z",
+      "updatedAt": "2026-12-18T12:54:19.293Z",
+      "version": 1,
+      "roles": [
+        "VOLUNTEER"
+      ],
+      "fullName": "Demo VOLUNTEER 4",
+      "email": "demo4@example.invalid",
+      "accountType": "INDIVIDUAL",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "de000000-0000-4000-8000-000000000020",
+      "createdAt": "2026-12-18T12:54:19.293Z",
+      "updatedAt": "2026-12-18T12:54:19.293Z",
+      "version": 1,
+      "roles": [
+        "ORG_MEMBER"
+      ],
+      "organizationId": "de000000-0000-4000-8000-000000000010",
+      "fullName": "Demo Mansarovar NGO coordinator",
+      "email": "site10@example.invalid",
+      "accountType": "INDIVIDUAL",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "de000000-0000-4000-8000-000000000021",
+      "createdAt": "2026-12-18T12:54:19.293Z",
+      "updatedAt": "2026-12-18T12:54:19.293Z",
+      "version": 1,
+      "roles": [
+        "ORG_MEMBER"
+      ],
+      "organizationId": "de000000-0000-4000-8000-000000000011",
+      "fullName": "Demo Malviya Nagar CHARITY coordinator",
+      "email": "site11@example.invalid",
+      "accountType": "INDIVIDUAL",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "de000000-0000-4000-8000-000000000022",
+      "createdAt": "2026-12-18T12:54:19.293Z",
+      "updatedAt": "2026-12-18T12:54:19.293Z",
+      "version": 1,
+      "roles": [
+        "ORG_MEMBER"
+      ],
+      "organizationId": "de000000-0000-4000-8000-000000000012",
+      "fullName": "Demo Sodala SHELTER coordinator",
+      "email": "site12@example.invalid",
+      "accountType": "INDIVIDUAL",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "de000000-0000-4000-8000-000000000023",
+      "createdAt": "2026-12-18T12:54:19.293Z",
+      "updatedAt": "2026-12-18T12:54:19.293Z",
+      "version": 1,
+      "roles": [
+        "ORG_MEMBER"
+      ],
+      "organizationId": "de000000-0000-4000-8000-000000000013",
+      "fullName": "Demo Raja Park SHELTER coordinator",
+      "email": "site13@example.invalid",
+      "accountType": "INDIVIDUAL",
+      "status": "ACTIVE"
+    }
+  ],
+  "Organizations": [
+    {
+      "id": "de000000-0000-4000-8000-000000000010",
+      "createdAt": "2026-12-18T12:54:19.293Z",
+      "updatedAt": "2026-12-18T13:54:19.293Z",
+      "version": 2,
+      "name": "Demo Mansarovar NGO",
+      "displayName": "Demo Mansarovar NGO",
+      "organizationTypes": [
+        "NGO"
+      ],
+      "location": {
+        "latitude": 26.855,
+        "longitude": 75.764
+      },
+      "capabilities": [
+        "DONATION_DISTRIBUTION"
+      ],
+      "acceptedCategories": [
+        "BLANKETS",
+        "CLOTHES",
+        "FOOD",
+        "BOOKS",
+        "ESSENTIALS",
+        "OTHER"
+      ],
+      "serviceRadiusKm": 25,
+      "isAcceptingDonations": true,
+      "createdBy": "de000000-0000-4000-8000-000000000020",
+      "verificationStatus": "VERIFIED",
+      "verifiedBy": "de000000-0000-4000-8000-000000000001",
+      "verifiedAt": "2026-12-18T13:54:19.293Z"
+    },
+    {
+      "id": "de000000-0000-4000-8000-000000000011",
+      "createdAt": "2026-12-18T12:54:19.293Z",
+      "updatedAt": "2026-12-18T13:54:19.293Z",
+      "version": 2,
+      "name": "Demo Malviya Nagar CHARITY",
+      "displayName": "Demo Malviya Nagar CHARITY",
+      "organizationTypes": [
+        "CHARITY"
+      ],
+      "location": {
+        "latitude": 26.854,
+        "longitude": 75.81
+      },
+      "capabilities": [
+        "DONATION_DISTRIBUTION"
+      ],
+      "acceptedCategories": [
+        "BLANKETS",
+        "CLOTHES",
+        "FOOD",
+        "BOOKS",
+        "ESSENTIALS",
+        "OTHER"
+      ],
+      "serviceRadiusKm": 25,
+      "isAcceptingDonations": true,
+      "createdBy": "de000000-0000-4000-8000-000000000021",
+      "verificationStatus": "VERIFIED",
+      "verifiedBy": "de000000-0000-4000-8000-000000000001",
+      "verifiedAt": "2026-12-18T13:54:19.293Z"
+    },
+    {
+      "id": "de000000-0000-4000-8000-000000000012",
+      "createdAt": "2026-12-18T12:54:19.293Z",
+      "updatedAt": "2026-12-18T13:54:19.293Z",
+      "version": 2,
+      "name": "Demo Sodala SHELTER",
+      "displayName": "Demo Sodala SHELTER",
+      "organizationTypes": [
+        "SHELTER"
+      ],
+      "location": {
+        "latitude": 26.904,
+        "longitude": 75.769
+      },
+      "capabilities": [
+        "RECIPIENT"
+      ],
+      "acceptedCategories": [
+        "BLANKETS",
+        "CLOTHES",
+        "FOOD",
+        "BOOKS",
+        "ESSENTIALS",
+        "OTHER"
+      ],
+      "createdBy": "de000000-0000-4000-8000-000000000022",
+      "verificationStatus": "VERIFIED",
+      "verifiedBy": "de000000-0000-4000-8000-000000000001",
+      "verifiedAt": "2026-12-18T13:54:19.293Z"
+    },
+    {
+      "id": "de000000-0000-4000-8000-000000000013",
+      "createdAt": "2026-12-18T12:54:19.293Z",
+      "updatedAt": "2026-12-18T13:54:19.293Z",
+      "version": 2,
+      "name": "Demo Raja Park SHELTER",
+      "displayName": "Demo Raja Park SHELTER",
+      "organizationTypes": [
+        "SHELTER"
+      ],
+      "location": {
+        "latitude": 26.894,
+        "longitude": 75.828
+      },
+      "capabilities": [
+        "RECIPIENT"
+      ],
+      "acceptedCategories": [
+        "BLANKETS",
+        "CLOTHES",
+        "FOOD",
+        "BOOKS",
+        "ESSENTIALS",
+        "OTHER"
+      ],
+      "createdBy": "de000000-0000-4000-8000-000000000023",
+      "verificationStatus": "VERIFIED",
+      "verifiedBy": "de000000-0000-4000-8000-000000000001",
+      "verifiedAt": "2026-12-18T13:54:19.293Z"
+    }
+  ],
+  "BlanketRun": [
+    {
+      "id": "de000000-0000-4000-8000-000000000030",
+      "createdAt": "2026-12-18T12:54:19.293Z",
+      "updatedAt": "2026-12-18T21:54:19.293Z",
+      "version": 3,
+      "isAnonymous": false,
+      "category": "BLANKETS",
+      "subcategory": "WINTER_BLANKET",
+      "title": "Demo: Winter blankets",
+      "unit": "PIECES",
+      "quantity": 100,
+      "condition": "GOOD",
+      "pickupMode": "BOTH",
+      "location": {
+        "latitude": 26.883,
+        "longitude": 75.787
+      },
+      "donorId": "de000000-0000-4000-8000-000000000002",
+      "donorType": "INDIVIDUAL",
+      "status": "AVAILABLE",
+      "quantityAllocated": 60,
+      "quantityDelivered": 60
+    },
+    {
+      "id": "de000000-0000-4000-8000-000000000031",
+      "createdAt": "2026-12-18T12:54:19.293Z",
+      "updatedAt": "2026-12-18T12:54:19.293Z",
+      "version": 1,
+      "isAnonymous": false,
+      "category": "CLOTHES",
+      "subcategory": "JACKET",
+      "title": "Demo: Jackets",
+      "unit": "PIECES",
+      "quantity": 12,
+      "condition": "GOOD",
+      "pickupMode": "BOTH",
+      "location": {
+        "latitude": 26.86,
+        "longitude": 75.802
+      },
+      "size": "M",
+      "season": "WINTER",
+      "donorId": "de000000-0000-4000-8000-000000000002",
+      "donorType": "INDIVIDUAL",
+      "status": "AVAILABLE",
+      "quantityAllocated": 0,
+      "quantityDelivered": 0
+    },
+    {
+      "id": "de000000-0000-4000-8000-000000000032",
+      "createdAt": "2026-12-18T12:54:19.293Z",
+      "updatedAt": "2026-12-18T12:54:19.293Z",
+      "version": 1,
+      "isAnonymous": false,
+      "category": "FOOD",
+      "subcategory": "Rice",
+      "title": "Demo: Rice packets",
+      "unit": "PACKETS",
+      "quantity": 20,
+      "condition": "NOT_APPLICABLE",
+      "pickupMode": "BOTH",
+      "location": {
+        "latitude": 26.91,
+        "longitude": 75.79
+      },
+      "batchId": "de000000-0000-4000-8000-000000000032",
+      "foodType": "PACKAGED",
+      "dietType": "VEG",
+      "foodSafetyDeclaration": true,
+      "consumeBefore": "2026-12-22T12:54:19.293Z",
+      "donorId": "de000000-0000-4000-8000-000000000002",
+      "donorType": "INDIVIDUAL",
+      "status": "AVAILABLE",
+      "quantityAllocated": 0,
+      "quantityDelivered": 0
+    },
+    {
+      "id": "de000000-0000-4000-8000-000000000033",
+      "createdAt": "2026-12-18T12:54:19.293Z",
+      "updatedAt": "2026-12-18T12:54:19.293Z",
+      "version": 1,
+      "isAnonymous": false,
+      "category": "BOOKS",
+      "subcategory": "TEXTBOOK",
+      "title": "Demo: Books",
+      "unit": "PIECES",
+      "quantity": 15,
+      "condition": "GOOD",
+      "pickupMode": "BOTH",
+      "location": {
+        "latitude": 26.9,
+        "longitude": 75.81
+      },
+      "donorId": "de000000-0000-4000-8000-000000000002",
+      "donorType": "INDIVIDUAL",
+      "status": "AVAILABLE",
+      "quantityAllocated": 0,
+      "quantityDelivered": 0
+    },
+    {
+      "id": "de000000-0000-4000-8000-000000000034",
+      "createdAt": "2026-12-18T12:54:19.293Z",
+      "updatedAt": "2026-12-18T12:54:19.293Z",
+      "version": 1,
+      "isAnonymous": false,
+      "category": "ESSENTIALS",
+      "subcategory": "SOAP",
+      "title": "Demo: Soap",
+      "unit": "PIECES",
+      "quantity": 25,
+      "condition": "GOOD",
+      "pickupMode": "BOTH",
+      "location": {
+        "latitude": 26.89,
+        "longitude": 75.78
+      },
+      "donorId": "de000000-0000-4000-8000-000000000002",
+      "donorType": "INDIVIDUAL",
+      "status": "AVAILABLE",
+      "quantityAllocated": 0,
+      "quantityDelivered": 0
+    },
+    {
+      "id": "de000000-0000-4000-8000-000000000035",
+      "createdAt": "2026-12-18T12:54:19.293Z",
+      "updatedAt": "2026-12-18T12:54:19.293Z",
+      "version": 1,
+      "isAnonymous": false,
+      "category": "OTHER",
+      "subcategory": "BAG",
+      "title": "Demo: Bags",
+      "unit": "PIECES",
+      "quantity": 8,
+      "condition": "GOOD",
+      "pickupMode": "BOTH",
+      "location": {
+        "latitude": 26.87,
+        "longitude": 75.79
+      },
+      "donorId": "de000000-0000-4000-8000-000000000002",
+      "donorType": "INDIVIDUAL",
+      "status": "AVAILABLE",
+      "quantityAllocated": 0,
+      "quantityDelivered": 0
+    }
+  ],
+  "Requests": [
+    {
+      "id": "de000000-0000-4000-8000-000000000040",
+      "createdAt": "2026-12-18T12:54:19.293Z",
+      "updatedAt": "2026-12-19T06:54:19.293Z",
+      "version": 5,
+      "category": "BLANKETS",
+      "subcategory": "WINTER_BLANKET",
+      "unit": "PIECES",
+      "quantityReserved": 0,
+      "quantityInTransit": 0,
+      "quantityFulfilled": 20,
+      "neededBy": "2026-12-21T12:54:19.293Z",
+      "organizationId": "de000000-0000-4000-8000-000000000012",
+      "location": {
+        "latitude": 26.904,
+        "longitude": 75.769
+      },
+      "title": "Demo: bedding",
+      "quantityRequired": 50,
+      "urgency": "HIGH",
+      "status": "PARTIALLY_FULFILLED",
+      "approvedBy": "de000000-0000-4000-8000-000000000001",
+      "approvedAt": "2026-12-18T16:54:19.293Z"
+    },
+    {
+      "id": "de000000-0000-4000-8000-000000000041",
+      "createdAt": "2026-12-18T12:54:19.293Z",
+      "updatedAt": "2026-12-18T12:54:19.293Z",
+      "version": 1,
+      "category": "CLOTHES",
+      "subcategory": "JACKET",
+      "unit": "PIECES",
+      "quantityReserved": 0,
+      "quantityInTransit": 0,
+      "quantityFulfilled": 0,
+      "neededBy": "2026-12-21T12:54:19.293Z",
+      "organizationId": "de000000-0000-4000-8000-000000000013",
+      "location": {
+        "latitude": 26.894,
+        "longitude": 75.828
+      },
+      "title": "Demo: jackets",
+      "quantityRequired": 12,
+      "urgency": "MEDIUM",
+      "status": "PENDING"
+    }
+  ],
+  "Inventory": [
+    {
+      "category": "BLANKETS",
+      "subcategory": "WINTER_BLANKET",
+      "unit": "PIECES",
+      "organizationId": "de000000-0000-4000-8000-000000000010",
+      "createdAt": "2026-12-18T21:54:19.293Z",
+      "lastUpdatedAt": "2026-12-19T05:54:19.293Z",
+      "quantityOnHand": 40,
+      "quantityReserved": 0,
+      "version": 3,
+      "id": "[\"de000000-0000-4000-8000-000000000010\",\"BLANKETS\",\"WINTER_BLANKET\",\"PIECES\"]"
+    }
+  ],
+  "Matches": [
+    {
+      "id": "de000000-0000-4000-8000-000000000050",
+      "createdAt": "2026-12-18T18:54:19.293Z",
+      "updatedAt": "2026-12-18T21:54:19.293Z",
+      "version": 4,
+      "allocationSource": "DONATION",
+      "donationId": "de000000-0000-4000-8000-000000000030",
+      "organizationId": "de000000-0000-4000-8000-000000000010",
+      "allocatedQuantity": 60,
+      "unit": "PIECES",
+      "matchedAt": "2026-12-18T18:54:19.293Z",
+      "status": "COMPLETED",
+      "respondedAt": "2026-12-18T19:54:19.293Z"
+    },
+    {
+      "id": "de000000-0000-4000-8000-000000000051",
+      "createdAt": "2026-12-19T03:54:19.293Z",
+      "updatedAt": "2026-12-19T06:54:19.293Z",
+      "version": 4,
+      "allocationSource": "INVENTORY",
+      "inventoryId": "[\"de000000-0000-4000-8000-000000000010\",\"BLANKETS\",\"WINTER_BLANKET\",\"PIECES\"]",
+      "sourceOrganizationId": "de000000-0000-4000-8000-000000000010",
+      "requestId": "de000000-0000-4000-8000-000000000040",
+      "organizationId": "de000000-0000-4000-8000-000000000012",
+      "allocatedQuantity": 20,
+      "unit": "PIECES",
+      "matchedAt": "2026-12-19T03:54:19.293Z",
+      "status": "COMPLETED",
+      "respondedAt": "2026-12-19T04:54:19.293Z"
+    },
+    {
+      "id": "de000000-0000-4000-8000-000000000052",
+      "createdAt": "2026-12-19T10:54:19.293Z",
+      "updatedAt": "2026-12-19T10:54:19.293Z",
+      "version": 1,
+      "allocationSource": "DONATION",
+      "donationId": "de000000-0000-4000-8000-000000000030",
+      "organizationId": "de000000-0000-4000-8000-000000000010",
+      "allocatedQuantity": 40,
+      "unit": "PIECES",
+      "matchedAt": "2026-12-19T10:54:19.293Z",
+      "status": "SUGGESTED"
+    },
+    {
+      "id": "de000000-0000-4000-8000-000000000053",
+      "createdAt": "2026-12-19T11:54:19.293Z",
+      "updatedAt": "2026-12-19T11:54:19.293Z",
+      "version": 1,
+      "allocationSource": "INVENTORY",
+      "inventoryId": "[\"de000000-0000-4000-8000-000000000010\",\"BLANKETS\",\"WINTER_BLANKET\",\"PIECES\"]",
+      "sourceOrganizationId": "de000000-0000-4000-8000-000000000010",
+      "requestId": "de000000-0000-4000-8000-000000000040",
+      "organizationId": "de000000-0000-4000-8000-000000000012",
+      "allocatedQuantity": 30,
+      "unit": "PIECES",
+      "matchedAt": "2026-12-19T11:54:19.293Z",
+      "status": "SUGGESTED"
+    }
+  ],
+  "PickupTasks": [
+    {
+      "id": "de000000-0000-4000-8000-000000000050",
+      "matchId": "de000000-0000-4000-8000-000000000050",
+      "organizationId": "de000000-0000-4000-8000-000000000010",
+      "unit": "PIECES",
+      "quantity": 60,
+      "createdAt": "2026-12-18T18:54:19.293Z",
+      "updatedAt": "2026-12-18T21:54:19.293Z",
+      "version": 4,
+      "status": "DELIVERED",
+      "taskType": "COLLECTION",
+      "donationId": "de000000-0000-4000-8000-000000000030",
+      "volunteerId": "de000000-0000-4000-8000-000000000003",
+      "claimedAt": "2026-12-18T19:54:19.293Z",
+      "pickedUpAt": "2026-12-18T20:54:19.293Z",
+      "confirmedBy": "de000000-0000-4000-8000-000000000020",
+      "confirmedAt": "2026-12-18T21:54:19.293Z",
+      "completedAt": "2026-12-18T21:54:19.293Z"
+    },
+    {
+      "id": "de000000-0000-4000-8000-000000000051",
+      "matchId": "de000000-0000-4000-8000-000000000051",
+      "organizationId": "de000000-0000-4000-8000-000000000012",
+      "unit": "PIECES",
+      "quantity": 20,
+      "createdAt": "2026-12-19T03:54:19.293Z",
+      "updatedAt": "2026-12-19T06:54:19.293Z",
+      "version": 4,
+      "status": "DELIVERED",
+      "taskType": "DELIVERY",
+      "requestId": "de000000-0000-4000-8000-000000000040",
+      "sourceOrganizationId": "de000000-0000-4000-8000-000000000010",
+      "volunteerId": "de000000-0000-4000-8000-000000000003",
+      "claimedAt": "2026-12-19T04:54:19.293Z",
+      "pickedUpAt": "2026-12-19T05:54:19.293Z",
+      "confirmedBy": "de000000-0000-4000-8000-000000000022",
+      "confirmedAt": "2026-12-19T06:54:19.293Z",
+      "completedAt": "2026-12-19T06:54:19.293Z"
+    },
+    {
+      "id": "de000000-0000-4000-8000-000000000052",
+      "matchId": "de000000-0000-4000-8000-000000000052",
+      "organizationId": "de000000-0000-4000-8000-000000000010",
+      "unit": "PIECES",
+      "quantity": 40,
+      "createdAt": "2026-12-19T10:54:19.293Z",
+      "updatedAt": "2026-12-19T10:54:19.293Z",
+      "version": 1,
+      "status": "OPEN",
+      "taskType": "COLLECTION",
+      "donationId": "de000000-0000-4000-8000-000000000030"
+    },
+    {
+      "id": "de000000-0000-4000-8000-000000000053",
+      "matchId": "de000000-0000-4000-8000-000000000053",
+      "organizationId": "de000000-0000-4000-8000-000000000012",
+      "unit": "PIECES",
+      "quantity": 30,
+      "createdAt": "2026-12-19T11:54:19.293Z",
+      "updatedAt": "2026-12-19T11:54:19.293Z",
+      "version": 1,
+      "status": "OPEN",
+      "taskType": "DELIVERY",
+      "requestId": "de000000-0000-4000-8000-000000000040",
+      "sourceOrganizationId": "de000000-0000-4000-8000-000000000010"
+    }
+  ],
+  "DistributionRecords": [
+    {
+      "id": "de000000-0000-4000-8000-000000000051",
+      "pickupTaskId": "de000000-0000-4000-8000-000000000051",
+      "matchId": "de000000-0000-4000-8000-000000000051",
+      "requestId": "de000000-0000-4000-8000-000000000040",
+      "organizationId": "de000000-0000-4000-8000-000000000010",
+      "recipientOrganizationId": "de000000-0000-4000-8000-000000000012",
+      "recipientType": "SHELTER",
+      "quantityDistributed": 20,
+      "unit": "PIECES",
+      "confirmedBy": "de000000-0000-4000-8000-000000000022",
+      "distributionDate": "2026-12-19T06:54:19.293Z",
+      "createdAt": "2026-12-19T06:54:19.293Z"
+    }
+  ]
+}
