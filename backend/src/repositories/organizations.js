@@ -13,7 +13,7 @@ const ORGANIZATION_FIELDS = {
 };
 
 // The handler supplies createdBy from the signed-in user, not the registration form.
-export async function createOrganization(createdBy, form) {
+export function organizationFields(createdBy, form) {
   const { name, displayName, location, serviceRadiusKm = 25, isAcceptingDonations = false } = form;
   for (const [field, value] of Object.entries({ createdBy, name, displayName })) {
     if (typeof value !== "string" || !value.trim()) throw new TypeError(`Missing ${field}.`);
@@ -76,6 +76,11 @@ export async function createOrganization(createdBy, form) {
     org.verificationDocuments = keys;
   }
 
+  return org;
+}
+
+export async function createOrganization(createdBy, form) {
+  const org = organizationFields(createdBy, form);
   await db.send(new PutCommand({
     TableName: tables.organizations,
     Item: org,

@@ -43,6 +43,7 @@ try {
   }, { step: "build", name: "localOnly" });
   await createLocalTables();
   await import("./repositoryChecks.js");
+  await import("./webChecks.js");
 } finally {
   java.kill();
   local.destroy();
