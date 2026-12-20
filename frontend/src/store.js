@@ -1,4 +1,5 @@
 // FLOW: React reads a snapshot; only the authenticated server changes DynamoDB.
+export const loginNote="Use a unique test password. Login is local to this server; profiles are stored in DynamoDB.";
 export const KEYS=Object.fromEntries("users session orgs donations requests matches tasks inventory distributions notifications".split(" ").map(key=>[key,key]));
 let state={};
 let generation=0;

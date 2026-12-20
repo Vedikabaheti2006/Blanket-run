@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
+    "dev:aws": "vite --mode aws --host 127.0.0.1",
+    "build:aws": "vite build --mode aws",
+    "preview:aws": "vite preview --mode aws --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1"
   },

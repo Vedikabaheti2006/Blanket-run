@@ -12,6 +12,11 @@ async function connect(server) {
   server.middlewares.use('/api', api);
 }
 
-export default defineConfig({
-  plugins: [react(), { name:'blanketrun-api', configureServer:connect, configurePreviewServer:connect }],
+export default defineConfig(({ mode }) => {
+  const aws = mode === 'aws';
+  return {
+    resolve: { alias: { './store': resolve(import.meta.dirname, aws ? 'src/store.js' : 'src/demo.js') } },
+    build: { outDir: aws ? 'dist-aws' : 'dist' },
+    plugins: [react(), aws && { name:'blanketrun-api', configureServer:connect, configurePreviewServer:connect }],
+  };
 });
