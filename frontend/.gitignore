@@ -1,6 +1,5 @@
 node_modules
 dist
-dist-aws
 .env
 .env.*.local
 .DS_Store
