@@ -44,6 +44,7 @@ try {
   await createLocalTables();
   await import("./repositoryChecks.js");
   await import("./webChecks.js");
+  await import("./cloudChecks.js");
 } finally {
   java.kill();
   local.destroy();

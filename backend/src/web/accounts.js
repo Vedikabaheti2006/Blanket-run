@@ -1,7 +1,7 @@
 // FLOW: Local demo login → server session → active DynamoDB profile.
 import { randomUUID, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
-import { DatabaseSync } from "node:sqlite";
+
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { TransactWriteCommand } from "@aws-sdk/lib-dynamodb";
@@ -9,8 +9,12 @@ import { db, tables } from "../repositories/dynamodb.js";
 import { organizationFields } from "../repositories/organizations.js";
 import { getUserById } from "../repositories/users.js";
 
-const vault = new DatabaseSync(process.env.BR_LOGIN_FILE || join(homedir(), ".blanketrun-login.sqlite"));
-vault.exec("CREATE TABLE IF NOT EXISTS logins(email TEXT PRIMARY KEY, id TEXT UNIQUE, salt TEXT, digest BLOB)");
+let vault;
+if (!process.env.AWS_LAMBDA_FUNCTION_NAME) {
+  const { DatabaseSync } = await import("node:sqlite");
+  vault = new DatabaseSync(process.env.BR_LOGIN_FILE || join(homedir(), ".blanketrun-login.sqlite"));
+  vault.exec("CREATE TABLE IF NOT EXISTS logins(email TEXT PRIMARY KEY, id TEXT UNIQUE, salt TEXT, digest BLOB)");
+}
 const sessions = new Map();
 const derive = promisify(scrypt);
 
@@ -18,7 +22,7 @@ export function fail(statusCode, message) {
   throw Object.assign(new Error(message), { statusCode });
 }
 
-async function register({ user, organization }, email, password) {
+export function registration({ user, organization }, email) {
   const id = randomUUID();
   const org = organization ? organizationFields(id, organization) : null;
   const roles = org ? ["ORG_MEMBER"] : ["DONOR","VOLUNTEER"].filter(role => user.roles?.includes(role));
@@ -31,6 +35,11 @@ async function register({ user, organization }, email, password) {
   };
   if (org) profile.organizationId = org.id;
   if (typeof user.phone === "string") profile.phone = user.phone;
+  return {id,profile,org};
+}
+
+async function register(input,email,password) {
+  const {id,profile,org}=registration(input,email);
   const salt = randomUUID();
   const digest = await derive(password, salt, 64);
   const result = vault.prepare("INSERT OR IGNORE INTO logins VALUES(?,?,?,?)").run(email,id,salt,digest);
@@ -71,10 +80,22 @@ export function logout(token,response) {
   response.setHeader("Set-Cookie","brSession=; HttpOnly; SameSite=Strict; Path=/api; Max-Age=0");
 }
 
-export async function currentUser(token) {
+export function sessionId(token) {
   const session = sessions.get(token);
-  if (!session || session.until < Date.now()) return null;
-  const user = await getUserById(session.id);
-  if (user?.status !== "ACTIVE") fail(403,"Account unavailable.");
+  if (!session || session.until <= Date.now()) {
+    sessions.delete(token);
+    return null;
+  }
+  return session.id;
+}
+
+export async function currentUser(token) {
+  const id=sessionId(token);
+  if (!id) return null;
+  const user = await getUserById(id);
+  if (user?.status !== "ACTIVE") {
+    sessions.delete(token);
+    fail(403,"Account unavailable.");
+  }
   return user;
 }

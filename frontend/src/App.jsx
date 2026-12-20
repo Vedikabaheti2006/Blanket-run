@@ -18,11 +18,13 @@ function App(){
    reload();
    return()=>{active=false;window.removeEventListener('br:update',sync);window.removeEventListener('focus',reload)};
  },[]);
- if(error)return <main role="alert">{error} <button onClick={()=>window.location.reload()}>Retry</button></main>;
- if(!loaded)return <main>Connecting to BlanketRun…</main>;
- const login=(data)=>{write(KEYS.session,data);setSession(data)};
+ if(error && session)return <main role="alert">{error} <button onClick={()=>window.location.reload()}>Retry</button></main>;
+ if(!loaded && !error)return <main>Connecting to BlanketRun…</main>;
+ const login=(data)=>{setError("");write(KEYS.session,data);setSession(data)};
  const logout=async()=>{try{await refresh('logout')}catch(e){alert(e.message)}};
- return <Routes>
+ return <>
+  {error && <aside role="status" style={{textAlign:"center",padding:"12px",background:"#fff2d9",color:"#713d19"}}>Sign in and registration are temporarily unavailable. <button type="button" onClick={()=>window.location.reload()}>Retry connection</button></aside>}
+  <Routes>
   <Route path="/" element={session?<Navigate to={roleHome[session.role]||'/login'} replace/>:<Welcome/>}/>
   <Route path="/login" element={session?<Navigate to={roleHome[session.role]||'/login'} replace/>:<Login onLogin={login}/>}/>
   <Route path="/register" element={session?<Navigate to={roleHome[session.role]||'/login'} replace/>:<Register onLogin={login}/>}/>
@@ -32,7 +34,8 @@ function App(){
   <Route path="/volunteer/*" element={<Gate session={session} role="VOLUNTEER"><Workspace session={session} logout={logout}/></Gate>}/>
   <Route path="/admin/*" element={<Gate session={session} role="ADMIN"><Workspace session={session} logout={logout}/></Gate>}/>
   <Route path="*" element={<Navigate to="/" replace/>}/>
- </Routes>
+  </Routes>
+ </>
 }
 function Gate({session,role,children}){
  if(!session)return <Navigate to="/login" replace/>;

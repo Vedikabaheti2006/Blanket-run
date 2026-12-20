@@ -27,6 +27,11 @@ export async function handler(event) {
         const path = event.rawPath || event.path || "/";
         const method = event.requestContext?.http?.method || event.httpMethod || "GET";
 
+        if (path.startsWith("/api/")) {
+            const cloud = await import("../../src/web/cloud.js");
+            return cloud.handler(event);
+        }
+
         if (method === "OPTIONS") {
             return response(200, { success: true });
         }

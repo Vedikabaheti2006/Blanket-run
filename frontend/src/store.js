@@ -10,13 +10,20 @@ export function write(key,value){
   window.dispatchEvent(new Event("br:update"));
 }
 
+const apiOrigin=import.meta.env.VITE_API_ORIGIN || (window.location.hostname === "blanketrun-eyb0ql.amplify.app" ? "https://9yfigyik5l.execute-api.ap-south-1.amazonaws.com" : "");
 async function post(action,data={}){
-  const response=await fetch("/api/"+action,{
-    method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)
+  const token=apiOrigin && sessionStorage.getItem("brToken");
+  const response=await fetch(apiOrigin+"/api/"+action,{
+    method:"POST",headers:{...(token ? {Authorization:"Bearer "+token} : {}),"Content-Type":"application/json","X-BR-User":state.session?.id||""},body:JSON.stringify(data)
   });
-  if(!response.headers.get("content-type")?.includes("application/json"))throw Error("Start the BlanketRun API server.");
+  if(!response.headers.get("content-type")?.includes("application/json"))throw Error("Could not connect to BlanketRun. Please try again later.");
   const result=await response.json();
   if(!response.ok)throw Error(result.message||"Request failed.");
+  if(apiOrigin && result.token){
+    sessionStorage.setItem("brToken",result.token);
+    delete result.token;
+  }
+  if(apiOrigin && (action==="logout" || result.session===null))sessionStorage.removeItem("brToken");
   return result;
 }
 
