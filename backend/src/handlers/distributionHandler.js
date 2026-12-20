@@ -1,8 +1,5 @@
-import {
-    getDistribution,
-    listDistributions,
-    getOrganizationDistributionSummary
-} from "../services/distributionService.js";
+
+import * as distributionService from "../services/distributionService.js";
 
 const headers = {
     "Content-Type": "application/json",
@@ -15,57 +12,56 @@ function response(statusCode, data) {
     return { statusCode, headers, body: JSON.stringify(data) };
 }
 
-export const distributionHandler = async (event) => {
+function handleError(error) {
+    return response(error.statusCode || 500, {
+        success: false,
+        message: error.message || "Internal server error"
+    });
+}
+
+export async function distributionHandler(event) {
     try {
         const method = event.requestContext?.http?.method || event.httpMethod;
-        const id = event.pathParameters?.id;
-        const query = event.queryStringParameters || {};
+        const path = event.rawPath || event.path || "";
+        const id = event.pathParameters?.id || path.split("/").filter(Boolean).at(-1);
 
-        if (method === "OPTIONS") {
-            return response(200, { success: true });
-        }
+        if (method === "OPTIONS") return response(200, { success: true });
 
-        if (method !== "GET") {
-            return response(405, {
-                success: false,
-                message: "Only GET is supported for distribution records"
-            });
-        }
-
-        if (event.rawPath?.endsWith("/summary")) {
-            if (!query.organizationId) {
+        if (method === "GET" && path.endsWith("/distributions/summary")) {
+            const organizationId = event.queryStringParameters?.organizationId;
+            if (!organizationId) {
                 return response(400, {
                     success: false,
                     message: "organizationId is required"
                 });
             }
 
-            const result = await getOrganizationDistributionSummary(
-                query.organizationId
+            const result = await distributionService.getOrganizationDistributionSummary(
+                organizationId
             );
-
             return response(200, { success: true, data: result });
         }
 
-        if (id) {
-            const result = await getDistribution(id);
+        if (method === "GET" && id && path.includes("/distributions/")) {
+            const result = await distributionService.getDistribution(id);
             return response(200, { success: true, data: result });
         }
 
-        const filters = query.recipientOrganizationId
-            ? { recipientOrganizationId: query.recipientOrganizationId, nextKey: query.nextKey }
-            : { organizationId: query.organizationId, nextKey: query.nextKey };
+        if (method === "GET" && path.endsWith("/distributions")) {
+            const params = event.queryStringParameters || {};
+            const filters = {};
+            if (params.organizationId) filters.organizationId = params.organizationId;
+            if (params.recipientOrganizationId) {
+                filters.recipientOrganizationId = params.recipientOrganizationId;
+            }
+            if (params.nextKey) filters.nextKey = JSON.parse(params.nextKey);
 
-        const result = await listDistributions(filters);
+            const result = await distributionService.listDistributions(filters);
+            return response(200, { success: true, data: result });
+        }
 
-        return response(200, { success: true, data: result });
-
+        return response(404, { success: false, message: "Route not found" });
     } catch (error) {
-        console.error("Distribution API error:", error);
-
-        return response(error.statusCode || 500, {
-            success: false,
-            message: error.statusCode ? error.message : "Internal server error"
-        });
+        return handleError(error);
     }
-};
+}

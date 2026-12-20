@@ -1,3 +1,4 @@
+
 import {
     getPickupById,
     getPickups,
@@ -10,9 +11,7 @@ import {
 } from "../repositories/pickups.js";
 
 function fail(message, statusCode = 400) {
-    const error = new Error(message);
-    error.statusCode = statusCode;
-    throw error;
+    throw Object.assign(new Error(message), { statusCode });
 }
 
 function requireActor(actorId) {
@@ -21,15 +20,12 @@ function requireActor(actorId) {
 
 export async function getPickup(id) {
     if (!id) fail("Pickup ID is required");
-
     const pickup = await getPickupById(id);
-
     if (!pickup) fail("Pickup not found", 404);
-
     return pickup;
 }
 
-export async function listPickups(filters) {
+export async function listPickups(filters = {}) {
     if (!filters || typeof filters !== "object" || Array.isArray(filters)) {
         fail("Invalid pickup filters");
     }
@@ -42,57 +38,46 @@ export async function listPickups(filters) {
         fail("Only OPEN status filtering is supported");
     }
 
-    return await getPickups(filters);
+    return getPickups(filters);
 }
 
 export async function claimPickup(actorId, assignmentId, details = {}) {
     requireActor(actorId);
-
     if (!assignmentId) fail("Pickup assignment ID is required");
-
-    return await claimPickupRepo(actorId, assignmentId, details);
+    return claimPickupRepo(actorId, assignmentId, details);
 }
 
 export async function markPickedUp(actorId, id, pickupProofUrl) {
     requireActor(actorId);
-
     if (!id) fail("Pickup ID is required");
-
-    return await markPickedUpRepo(actorId, id, pickupProofUrl);
+    return markPickedUpRepo(actorId, id, pickupProofUrl);
 }
 
 export async function confirmDelivery(actorId, id, deliveryProofUrl) {
     requireActor(actorId);
-
     if (!id) fail("Pickup ID is required");
-
-    return await confirmDeliveryRepo(actorId, id, deliveryProofUrl);
+    return confirmDeliveryRepo(actorId, id, deliveryProofUrl);
 }
 
 export async function cancelPickup(actorId, id) {
     requireActor(actorId);
-
     if (!id) fail("Pickup ID is required");
-
-    return await cancelPickupRepo(actorId, id);
+    return cancelPickupRepo(actorId, id);
 }
 
-export async function confirmReturn(coordinatorId, id) {
-    requireActor(coordinatorId);
-
+export async function confirmReturn(actorId, id) {
+    requireActor(actorId);
     if (!id) fail("Pickup ID is required");
-
-    return await confirmReturnRepo(coordinatorId, id);
+    return confirmReturnRepo(actorId, id);
 }
 
 export async function confirmDropoff(actorId, receiptId, form) {
     requireActor(actorId);
-
     if (!receiptId) fail("Receipt ID is required");
 
     if (!form || typeof form !== "object" || Array.isArray(form)) {
         fail("Invalid drop-off details");
     }
 
-    return await confirmDropoffRepo(actorId, receiptId, form);
+    return confirmDropoffRepo(actorId, receiptId, form);
 }

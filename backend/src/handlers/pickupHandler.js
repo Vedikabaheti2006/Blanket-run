@@ -1,113 +1,123 @@
-import {
-    getPickup,
-    listPickups,
-    claimPickup,
-    markPickedUp,
-    confirmDelivery,
-    cancelPickup,
-    confirmReturn,
-    confirmDropoff
-} from "../services/pickupService.js";
+
+import * as pickupService from "../services/pickupService.js";
 
 const headers = {
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Headers": "Content-Type,Authorization",
-    "Access-Control-Allow-Methods": "GET,POST,PATCH,OPTIONS"
+    "Access-Control-Allow-Methods": "GET,POST,PATCH,DELETE,OPTIONS"
 };
 
 function response(statusCode, data) {
-    return { statusCode, headers, body: JSON.stringify(data) };
+    return {
+        statusCode,
+        headers,
+        body: JSON.stringify(data)
+    };
 }
 
-function actorId(event) {
-    return event.requestContext?.authorizer?.jwt?.claims?.sub
-        || event.requestContext?.authorizer?.claims?.sub
-        || null;
-}
-
-function body(event) {
-    try {
-        return JSON.parse(event.body || "{}");
-    } catch {
-        const error = new Error("Invalid JSON body");
-        error.statusCode = 400;
-        throw error;
+function getActorId(event) {
+    const id = event.requestContext?.authorizer?.jwt?.claims?.sub;
+    if (!id) {
+        throw Object.assign(new Error("Unauthorized"), { statusCode: 401 });
     }
+    return id;
 }
 
-export const pickupHandler = async (event) => {
+function getBody(event) {
+    return JSON.parse(event.body || "{}");
+}
+
+export async function pickupHandler(event) {
     try {
         const method = event.requestContext?.http?.method || event.httpMethod;
-        const id = event.pathParameters?.id;
+        const path = event.rawPath || event.path || "";
+        const parts = path.split("/").filter(Boolean);
+        const pickupIndex = parts.indexOf("pickups");
+        const id = event.pathParameters?.id ||
+            (pickupIndex >= 0 ? parts[pickupIndex + 1] : undefined);
 
-        if (method === "OPTIONS") return response(200, { success: true });
+        if (method === "OPTIONS") {
+            return response(200, { success: true });
+        }
 
-        if (method === "GET" && id) {
-            const result = await getPickup(id);
+        // LIST PICKUPS
+        if (method === "GET" && path.endsWith("/pickups")) {
+            const params = event.queryStringParameters || {};
+            const filters = {};
+
+            if (params.status) filters.status = params.status;
+            if (params.volunteerId) filters.volunteerId = params.volunteerId;
+            if (params.organizationId) filters.organizationId = params.organizationId;
+
+            const result = await pickupService.listPickups(filters);
             return response(200, { success: true, data: result });
         }
 
-        if (method === "GET") {
-            const query = event.queryStringParameters || {};
-
-            const filters = query.volunteerId
-                ? { volunteerId: query.volunteerId, nextKey: query.nextKey }
-                : query.organizationId
-                    ? { organizationId: query.organizationId, nextKey: query.nextKey }
-                    : { status: query.status || "OPEN", nextKey: query.nextKey };
-
-            const result = await listPickups(filters);
+        // GET SINGLE PICKUP
+        if (method === "GET" && id && pickupIndex >= 0) {
+            const result = await pickupService.getPickup(id);
             return response(200, { success: true, data: result });
         }
 
-        if (method === "POST" && id && event.rawPath?.endsWith("/claim")) {
-            const result = await claimPickup(actorId(event), id, body(event));
-            return response(200, { success: true, data: result });
-        }
+        // CLAIM PICKUP
+        if (method === "POST" && path.endsWith("/claim")) {
+            const input = getBody(event);
 
-        if (method === "POST" && id && event.rawPath?.endsWith("/dropoff")) {
-            const data = body(event);
-
-            const result = await confirmDropoff(
-                actorId(event),
-                id,
-                data
+            const result = await pickupService.claimPickup(
+                getActorId(event),
+                input.assignmentId,
+                { allocatedQuantity: Number(input.allocatedQuantity) }
             );
 
             return response(200, { success: true, data: result });
         }
 
-        if (method === "PATCH" && id) {
-            const data = body(event);
+        // DONOR DROP-OFF
+        if (method === "POST" && path.endsWith("/dropoff")) {
+            const input = getBody(event);
+
+            const result = await pickupService.confirmDropoff(
+                getActorId(event),
+                input.receiptId,
+                input
+            );
+
+            return response(201, { success: true, data: result });
+        }
+
+        // PICKUP STATUS UPDATES
+        if (method === "PATCH" && id && pickupIndex >= 0) {
+            const input = getBody(event);
+            const actor = getActorId(event);
             let result;
 
-            switch (data.action) {
+            switch (input.action) {
                 case "PICKED_UP":
-                    result = await markPickedUp(
-                        actorId(event), id, data.pickupProofUrl
+                    result = await pickupService.markPickedUp(
+                        actor, id, input.pickupProofUrl
                     );
                     break;
 
                 case "DELIVERED":
-                    result = await confirmDelivery(
-                        actorId(event), id, data.deliveryProofUrl
+                    result = await pickupService.confirmDelivery(
+                        actor, id, input.deliveryProofUrl
                     );
                     break;
 
                 case "CANCEL":
-                    result = await cancelPickup(actorId(event), id);
+                    result = await pickupService.cancelPickup(actor, id);
                     break;
 
                 case "RETURN":
-                    result = await confirmReturn(actorId(event), id);
+                    result = await pickupService.confirmReturn(actor, id);
                     break;
 
                 default:
-                    return response(400, {
-                        success: false,
-                        message: "Invalid pickup action"
-                    });
+                    throw Object.assign(
+                        new Error("Invalid pickup action."),
+                        { statusCode: 400 }
+                    );
             }
 
             return response(200, { success: true, data: result });
@@ -115,14 +125,15 @@ export const pickupHandler = async (event) => {
 
         return response(404, {
             success: false,
-            message: "Pickup route not found"
+            message: "Route not found"
         });
+
     } catch (error) {
-        console.error("Pickup API error:", error);
+        console.error("Pickup handler error:", error);
 
         return response(error.statusCode || 500, {
             success: false,
-            message: error.statusCode ? error.message : "Internal server error"
+            message: error.message || "Internal server error"
         });
     }
-};
+}

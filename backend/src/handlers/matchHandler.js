@@ -1,9 +1,5 @@
-import {
-    createMatch,
-    getMatch,
-    listMatches,
-    respondToMatch
-} from "../services/matchService.js";
+
+import * as matchService from "../services/matchService.js";
 
 const headers = {
     "Content-Type": "application/json",
@@ -13,76 +9,85 @@ const headers = {
 };
 
 function response(statusCode, data) {
-    return { statusCode, headers, body: JSON.stringify(data) };
+    return {
+        statusCode,
+        headers,
+        body: JSON.stringify(data)
+    };
 }
 
-function actorId(event) {
-    return event.requestContext?.authorizer?.jwt?.claims?.sub
-        || event.requestContext?.authorizer?.claims?.sub
-        || null;
+function getBody(event) {
+    return JSON.parse(event.body || "{}");
 }
 
-function body(event) {
-    try {
-        return JSON.parse(event.body || "{}");
-    } catch {
-        const error = new Error("Invalid JSON body");
-        error.statusCode = 400;
-        throw error;
+function getActorId(event) {
+    const id = event.requestContext?.authorizer?.jwt?.claims?.sub;
+    if (!id) {
+        throw Object.assign(new Error("Unauthorized"), { statusCode: 401 });
     }
+    return id;
 }
 
-export const matchHandler = async (event) => {
+export async function matchHandler(event) {
     try {
         const method = event.requestContext?.http?.method || event.httpMethod;
-        const id = event.pathParameters?.id;
+        const path = event.rawPath || event.path || "";
+        const parts = path.split("/").filter(Boolean);
+        const matchIndex = parts.indexOf("matches");
+        const id = event.pathParameters?.id ||
+            (matchIndex >= 0 ? parts[matchIndex + 1] : undefined);
 
-        if (method === "OPTIONS") return response(200, { success: true });
+        if (method === "OPTIONS") {
+            return response(200, { success: true });
+        }
 
-        if (method === "POST") {
-            const result = await createMatch(body(event));
+        // CREATE MATCH
+        if (method === "POST" && path.endsWith("/matches")) {
+            getActorId(event);
+            const result = await matchService.createMatch(getBody(event));
             return response(201, { success: true, data: result });
         }
 
-        if (method === "GET" && id) {
-            const result = await getMatch(id);
+        // GET SINGLE MATCH
+        if (method === "GET" && id && matchIndex >= 0) {
+            const result = await matchService.getMatch(id);
             return response(200, { success: true, data: result });
         }
 
-        if (method === "GET") {
-            const query = event.queryStringParameters || {};
+        // LIST MATCHES
+        if (method === "GET" && path.endsWith("/matches")) {
+            const params = event.queryStringParameters || {};
+            const filters = {};
 
-            const filters = query.donationId
-                ? { donationId: query.donationId, nextKey: query.nextKey }
-                : { organizationId: query.organizationId, nextKey: query.nextKey };
+            if (params.donationId) filters.donationId = params.donationId;
+            if (params.organizationId) filters.organizationId = params.organizationId;
 
-            const result = await listMatches(filters);
+            const result = await matchService.listMatches(filters);
             return response(200, { success: true, data: result });
         }
 
-        if (method === "PATCH" && id) {
-            const data = body(event);
-
-            const result = await respondToMatch(
-                actorId(event),
+        // REJECT OR CANCEL MATCH
+        if (method === "PATCH" && id && matchIndex >= 0) {
+            const input = getBody(event);
+            const result = await matchService.respondToMatch(
+                getActorId(event),
                 id,
-                data.decision,
-                Number(data.expectedVersion)
+                input.decision,
+                Number(input.expectedVersion)
             );
-
             return response(200, { success: true, data: result });
         }
 
         return response(404, {
             success: false,
-            message: "Match route not found"
+            message: "Route not found"
         });
-    } catch (error) {
-        console.error("Match API error:", error);
 
+    } catch (error) {
+        console.error("Match handler error:", error);
         return response(error.statusCode || 500, {
             success: false,
-            message: error.statusCode ? error.message : "Internal server error"
+            message: error.message || "Internal server error"
         });
     }
-};
+}

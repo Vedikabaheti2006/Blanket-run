@@ -1,9 +1,5 @@
-import {
-    registerOrganization,
-    getOrganization,
-    listVerifiedOrganizations,
-    verifyOrganizationAccount
-} from "../services/organizationService.js";
+
+import * as organizationService from "../services/organizationService.js";
 
 const headers = {
     "Content-Type": "application/json",
@@ -17,68 +13,62 @@ function response(statusCode, data) {
 }
 
 function actorId(event) {
-    return event.requestContext?.authorizer?.jwt?.claims?.sub
-        || event.requestContext?.authorizer?.claims?.sub
-        || null;
+    const id = event.requestContext?.authorizer?.jwt?.claims?.sub;
+    if (!id) throw Object.assign(new Error("Unauthorized"), { statusCode: 401 });
+    return id;
 }
 
 function body(event) {
-    try {
-        return JSON.parse(event.body || "{}");
-    } catch {
-        const error = new Error("Invalid JSON body");
-        error.statusCode = 400;
-        throw error;
-    }
+    return JSON.parse(event.body || "{}");
 }
 
-export const organizationHandler = async (event) => {
+function handleError(error) {
+    return response(error.statusCode || 500, {
+        success: false,
+        message: error.message || "Internal server error"
+    });
+}
+
+export async function organizationHandler(event) {
     try {
         const method = event.requestContext?.http?.method || event.httpMethod;
-        const id = event.pathParameters?.id;
+        const path = event.rawPath || event.path || "";
+        const id = event.pathParameters?.id || path.split("/").filter(Boolean).at(-1);
 
         if (method === "OPTIONS") return response(200, { success: true });
 
-        if (method === "POST") {
-            const result = await registerOrganization(actorId(event), body(event));
+        if (method === "POST" && path.endsWith("/organizations")) {
+            const result = await organizationService.registerOrganization(actorId(event), body(event));
             return response(201, { success: true, data: result });
         }
 
-        if (method === "GET" && id) {
-            const result = await getOrganization(id);
-            return response(200, { success: true, data: result });
-        }
-
-        if (method === "GET") {
-            const result = await listVerifiedOrganizations(
-                event.queryStringParameters?.nextKey
+        if (method === "GET" && path.endsWith("/organizations/verified")) {
+            const params = event.queryStringParameters || {};
+            const result = await organizationService.listVerifiedOrganizations(
+                params.nextKey ? JSON.parse(params.nextKey) : undefined
             );
             return response(200, { success: true, data: result });
         }
 
-        if (method === "PATCH" && id) {
-            const data = body(event);
+        if (method === "GET" && id && path.includes("/organizations/")) {
+            const result = await organizationService.getOrganization(id);
+            return response(200, { success: true, data: result });
+        }
 
-            const result = await verifyOrganizationAccount(
+        if (method === "PATCH" && id && path.includes("/organizations/")) {
+            const input = body(event);
+            const result = await organizationService.verifyOrganizationRequest(
                 actorId(event),
                 id,
-                data.decision,
-                Number(data.expectedVersion),
-                data.notes
+                input.decision,
+                input.expectedVersion,
+                input.notes || ""
             );
-
             return response(200, { success: true, data: result });
         }
 
-        return response(404, {
-            success: false,
-            message: "Organization route not found"
-        });
+        return response(404, { success: false, message: "Route not found" });
     } catch (error) {
-        console.error("Organization API error:", error);
-        return response(error.statusCode || 500, {
-            success: false,
-            message: error.statusCode ? error.message : "Internal server error"
-        });
+        return handleError(error);
     }
-};
+}

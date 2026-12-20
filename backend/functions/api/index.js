@@ -5,84 +5,80 @@ import { requestHandler } from "../../src/handlers/requestHandler.js";
 import { matchHandler } from "../../src/handlers/matchHandler.js";
 import { pickupHandler } from "../../src/handlers/pickupHandler.js";
 import { distributionHandler } from "../../src/handlers/distributionHandler.js";
-
-const corsHeaders = {
+import { userHandler } from "../../src/handlers/userHandler.js";
+import { inventoryHandler } from "../../src/handlers/inventoryHandler.js";
+const headers = {
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Headers": "Content-Type,Authorization",
-    "Access-Control-Allow-Methods": "GET,POST,PATCH,PUT,DELETE,OPTIONS"
+    "Access-Control-Allow-Methods": "GET,POST,PATCH,DELETE,OPTIONS"
 };
 
-const response = (statusCode, body) => ({
-    statusCode,
-    headers: corsHeaders,
-    body: JSON.stringify(body)
-});
+function response(statusCode, data) {
+    return {
+        statusCode,
+        headers,
+        body: JSON.stringify(data)
+    };
+}
 
-export const handler = async (event) => {
+export async function handler(event) {
     try {
-        const method =
-            event.requestContext?.http?.method ||
-            event.httpMethod ||
-            "GET";
-
-        const path = (
-            event.rawPath ||
-            event.path ||
-            "/"
-        ).replace(/\/+$/, "") || "/";
+        const path = event.rawPath || event.path || "/";
+        const method = event.requestContext?.http?.method || event.httpMethod || "GET";
 
         if (method === "OPTIONS") {
-            return {
-                statusCode: 204,
-                headers: corsHeaders,
-                body: ""
-            };
+            return response(200, { success: true });
         }
 
-        if (path === "/health" && method === "GET") {
+        if (path === "/health") {
             return response(200, {
                 success: true,
                 message: "BlanketRun API is running"
             });
         }
 
-        if (path === "/donations" || path.startsWith("/donations/")) {
-            return await donationHandler(event);
+        if (path.startsWith("/donations")) {
+            return donationHandler(event);
         }
 
-        if (path === "/organizations" || path.startsWith("/organizations/")) {
-            return await organizationHandler(event);
+        if (path.startsWith("/organizations")) {
+            return organizationHandler(event);
         }
 
-        if (path === "/requests" || path.startsWith("/requests/")) {
-            return await requestHandler(event);
+        if (path.startsWith("/requests")) {
+            return requestHandler(event);
         }
 
-        if (path === "/matches" || path.startsWith("/matches/")) {
-            return await matchHandler(event);
+        if (path.startsWith("/matches")) {
+            return matchHandler(event);
         }
 
-        if (path === "/pickups" || path.startsWith("/pickups/")) {
-            return await pickupHandler(event);
+        if (path.startsWith("/pickups")) {
+            return pickupHandler(event);
         }
 
-        if (path === "/distributions" || path.startsWith("/distributions/")) {
-            return await distributionHandler(event);
+        if (path.startsWith("/distributions")) {
+            return distributionHandler(event);
         }
+if (path.startsWith("/users")) {
+    return userHandler(event);
+}
 
+if (path.startsWith("/inventory")) {
+    return inventoryHandler(event);
+}
         return response(404, {
             success: false,
-            message: "Route not found",
-            path
+            message: "API route not found"
         });
 
     } catch (error) {
-        console.error("API Router Error:", error);
+        console.error("API error:", error);
 
-        return response(500, {
+        return response(error.statusCode || 500, {
             success: false,
-            message: "Internal server error"
+            message: error.message || "Internal server error"
         });
     }
-};
+}

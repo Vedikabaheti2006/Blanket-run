@@ -1,17 +1,11 @@
-import {
-    createRequest,
-    getRequest,
-    listRequests,
-    reviewRequest,
-    updateRequest,
-    cancelRequest
-} from "../services/requestService.js";
+
+import * as requestService from "../services/requestService.js";
 
 const headers = {
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Headers": "Content-Type,Authorization",
-    "Access-Control-Allow-Methods": "GET,POST,PATCH,DELETE,OPTIONS"
+    "Access-Control-Allow-Methods": "GET,POST,PATCH,OPTIONS"
 };
 
 function response(statusCode, data) {
@@ -19,91 +13,75 @@ function response(statusCode, data) {
 }
 
 function actorId(event) {
-    return event.requestContext?.authorizer?.jwt?.claims?.sub
-        || event.requestContext?.authorizer?.claims?.sub
-        || null;
+    const id = event.requestContext?.authorizer?.jwt?.claims?.sub;
+    if (!id) throw Object.assign(new Error("Unauthorized"), { statusCode: 401 });
+    return id;
 }
 
 function body(event) {
-    try {
-        return JSON.parse(event.body || "{}");
-    } catch {
-        const error = new Error("Invalid JSON body");
-        error.statusCode = 400;
-        throw error;
-    }
+    return JSON.parse(event.body || "{}");
 }
 
-export const requestHandler = async (event) => {
+function handleError(error) {
+    return response(error.statusCode || 500, {
+        success: false,
+        message: error.message || "Internal server error"
+    });
+}
+
+export async function requestHandler(event) {
     try {
         const method = event.requestContext?.http?.method || event.httpMethod;
-        const id = event.pathParameters?.id;
+        const path = event.rawPath || event.path || "";
+        const id = event.pathParameters?.id || path.split("/").filter(Boolean).at(-1);
 
         if (method === "OPTIONS") return response(200, { success: true });
 
-        if (method === "POST") {
-            const result = await createRequest(actorId(event), body(event));
+        if (method === "POST" && path.endsWith("/requests")) {
+            const result = await requestService.createRequest(actorId(event), body(event));
             return response(201, { success: true, data: result });
         }
 
-        if (method === "GET" && id) {
-            const result = await getRequest(id);
+        if (method === "GET" && id && path.includes("/requests/")) {
+            const result = await requestService.getRequest(id);
             return response(200, { success: true, data: result });
         }
 
-        if (method === "GET") {
-            const query = event.queryStringParameters || {};
+        if (method === "GET" && path.endsWith("/requests")) {
+            const params = event.queryStringParameters || {};
+            const filters = {};
+            if (params.organizationId) filters.organizationId = params.organizationId;
+            if (params.status) filters.status = params.status;
+            if (params.nextKey) filters.nextKey = JSON.parse(params.nextKey);
 
-            const filters = query.organizationId
-                ? { organizationId: query.organizationId, nextKey: query.nextKey }
-                : { status: query.status || "OPEN", nextKey: query.nextKey };
-
-            const result = await listRequests(filters);
+            const result = await requestService.listRequests(filters);
             return response(200, { success: true, data: result });
         }
 
         if (method === "PATCH" && id) {
-            const data = body(event);
-
+            const input = body(event);
             let result;
 
-            if (data.action === "REVIEW") {
-                result = await reviewRequest(
-                    actorId(event),
-                    id,
-                    data.decision,
-                    Number(data.expectedVersion),
-                    data.reason
+            if (input.action === "REVIEW") {
+                result = await requestService.reviewRequest(
+                    actorId(event), id, input.decision,
+                    input.expectedVersion, input.reason
                 );
-            } else if (data.action === "CANCEL") {
-                result = await cancelRequest(
-                    actorId(event),
-                    id,
-                    Number(data.expectedVersion)
+            } else if (input.action === "CANCEL") {
+                result = await requestService.cancelRequest(
+                    actorId(event), id, input.expectedVersion
                 );
             } else {
-                const { expectedVersion, ...changes } = data;
-
-                result = await updateRequest(
-                    actorId(event),
-                    id,
-                    changes,
-                    Number(expectedVersion)
+                result = await requestService.updateRequest(
+                    actorId(event), id, input.changes || input, input.expectedVersion
                 );
             }
 
             return response(200, { success: true, data: result });
         }
 
-        return response(404, {
-            success: false,
-            message: "Request route not found"
-        });
+        return response(404, { success: false, message: "Route not found" });
     } catch (error) {
-        console.error("Request API error:", error);
-        return response(error.statusCode || 500, {
-            success: false,
-            message: error.statusCode ? error.message : "Internal server error"
-        });
+        return handleError(error);
     }
-};
+}
